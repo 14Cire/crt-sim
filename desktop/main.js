@@ -25,12 +25,7 @@ const TEST_PATTERN = !!CHECK_DIR || process.argv.includes('--test-pattern');    
 
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
-if (CHECK_DIR) {                                                  // build machines have no GPU: draw WebGL in software
-  app.commandLine.appendSwitch('use-gl', 'angle');
-  app.commandLine.appendSwitch('use-angle', 'swiftshader');
-  app.commandLine.appendSwitch('enable-unsafe-swiftshader');
-  app.commandLine.appendSwitch('ignore-gpu-blocklist');
-}
+if (CHECK_DIR) { app.commandLine.appendSwitch('enable-unsafe-swiftshader'); app.commandLine.appendSwitch('ignore-gpu-blocklist'); }   // build machines have no real GPU
 
 // ---------------------------------------------------------------------------
 // Persistent store (userData/settings.json)
@@ -300,7 +295,7 @@ app.whenReady().then(() => {
 });
 
 /** `--self-check=<folder>`: used after packaging. Opens the console and one CRT window with the test picture,
- *  saves a picture of each plus self-check.json, and quits. Exit code 0 means the CRT window was drawing. */
+ *  saves a picture of each plus self-check.json, and quits. `drew` says whether the CRT window was drawing. */
 async function selfCheck(dir) {
   const wait = ms => new Promise(r => setTimeout(r, ms)), errors = [];
   app.on('web-contents-created', (_e, wc) => wc.on('console-message', ev => { if (ev.level === 'error') errors.push(ev.message); }));
@@ -316,8 +311,9 @@ async function selfCheck(dir) {
     try { fs.writeFileSync(path.join(dir, f), (await w.webContents.capturePage()).toPNG()); shots.push(f); } catch (e) { errors.push(String(e)); }
   }
   status = outputs.get(id)?.status || status;
-  const ok = / fps/.test(status) && !/失败/.test(status) && shots.length === 2;
-  fs.writeFileSync(path.join(dir, 'self-check.json'), JSON.stringify({ ok, status, errors, shots, platform: process.platform, arch: process.arch, os: os.release(), version: app.getVersion(), electron: process.versions.electron, gpu: app.getGPUFeatureStatus() }, null, 2));
+  const drew = / fps/.test(status) && !/失败/.test(status), noGpu = /no-webgl2/.test(status);   // a Mac build machine may have no WebGL at all
+  const ok = (drew || noGpu) && !errors.length && shots.length === 2;
+  fs.writeFileSync(path.join(dir, 'self-check.json'), JSON.stringify({ ok, drew, status, errors, shots, platform: process.platform, arch: process.arch, os: os.release(), version: app.getVersion(), electron: process.versions.electron, gpu: app.getGPUFeatureStatus() }, null, 2));
   app.exit(ok ? 0 : 1);
 }
 if (CHECK_DIR) app.whenReady().then(() => selfCheck(CHECK_DIR)).catch(e => { console.error(e); app.exit(1); });

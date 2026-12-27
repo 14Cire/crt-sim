@@ -83,3 +83,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" ${{ matrix.files }} desktop/dist/*.sha256 --clobber
+
+  # 苹果芯片的版本另找一台苹果芯片的机器开一次。这种机器常要排队，排不到不影响打包
+  apple-silicon:
+    needs: build
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: mac, path: dl }
+      - name: Install and start once (Apple Silicon build)
+        run: |
+          D=$(find dl -name '*-arm64.dmg' | head -1)
+          hdiutil attach "$D" -mountpoint /tmp/crt -nobrowse -quiet
+          cp -R "/tmp/crt/CRT Sim.app" /Applications/ && hdiutil detach /tmp/crt -quiet
+          "/Applications/CRT Sim.app/Contents/MacOS/CRT Sim" --self-check="$PWD/check" & P=$!
+          for i in $(seq 60); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true
+          cat check/self-check.json && grep -q '"ok": true' check/self-check.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: check-apple-silicon, path: check, if-no-files-found: ignore, retention-days: 14 }
