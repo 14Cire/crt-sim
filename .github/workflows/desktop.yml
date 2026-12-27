@@ -42,6 +42,29 @@ jobs:
             codesign --verify --deep --strict --verbose=2 "$app"
             file "$app/Contents/MacOS/"*
           done
+      # 装好以后真的开一次：控制台和一个带测试图案的 CRT 窗口都要画得出来
+      - name: Install and start once (macOS, Intel build)
+        if: matrix.name == 'mac'
+        run: |
+          hdiutil attach desktop/dist/*-x64.dmg -mountpoint /tmp/crt -nobrowse -quiet
+          cp -R "/tmp/crt/CRT Sim.app" /Applications/ && hdiutil detach /tmp/crt -quiet
+          "/Applications/CRT Sim.app/Contents/MacOS/CRT Sim" --self-check="$PWD/check" & P=$!
+          for i in $(seq 60); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true
+          cat check/self-check.json && grep -q '"ok": true' check/self-check.json
+      - name: Install and start once (Windows)
+        if: matrix.name == 'win'
+        shell: pwsh
+        run: |
+          Start-Process (Get-Item desktop/dist/*-setup.exe) -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs","$env:ProgramFiles" -Recurse -Filter 'CRT Sim.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          Write-Host $exe.FullName
+          $p = Start-Process $exe.FullName -ArgumentList "--self-check=$PWD\check" -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill() }
+          Get-Content check/self-check.json
+          if (-not (Select-String -Path check/self-check.json -Pattern '"ok": true' -Quiet)) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'check-${{ matrix.name }}', path: check, if-no-files-found: ignore, retention-days: 14 }
       - name: Checksums
         run: |
           cd desktop/dist && for f in *.dmg *-setup.exe; do [ -f "$f" ] && (shasum -a 256 "$f" || sha256sum "$f") > "$f.sha256"; done; ls -la

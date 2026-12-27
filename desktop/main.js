@@ -20,10 +20,12 @@ const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
 const darwinMajor = isMac ? parseInt(os.release(), 10) : 0;      // Darwin 24 = macOS 15
 const macExclusionBroken = isMac && darwinMajor >= 24;
-const TEST_PATTERN = process.argv.includes('--test-pattern');      // synthetic source, for development without screen capture
+const CHECK_DIR = (process.argv.find(a => a.startsWith('--self-check=')) || '').slice(13);   // start once with a test picture, write what was seen to this folder, quit
+const TEST_PATTERN = !!CHECK_DIR || process.argv.includes('--test-pattern');      // synthetic source, for development without screen capture
 
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
+if (CHECK_DIR) app.commandLine.appendSwitch('enable-unsafe-swiftshader');   // build machines have no GPU
 
 // ---------------------------------------------------------------------------
 // Persistent store (userData/settings.json)
@@ -291,6 +293,29 @@ app.whenReady().then(() => {
   screen.on('display-removed', () => { for (const o of outputs.values()) if (o.kind === 'screen' && !screen.getAllDisplays().some(d => d.id === o.display.id)) stopOutput(o.id); });
   app.on('activate', createControl);
 });
+
+/** `--self-check=<folder>`: used after packaging. Opens the console and one CRT window with the test picture,
+ *  saves a picture of each plus self-check.json, and quits. Exit code 0 means the CRT window was drawing. */
+async function selfCheck(dir) {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), errors = [];
+  app.on('web-contents-created', (_e, wc) => wc.on('console-message', ev => { if (ev.level === 'error') errors.push(ev.message); }));
+  fs.mkdirSync(dir, { recursive: true });
+  await wait(2500);
+  const id = startOutput({ sourceId: 'test:pattern', kind: 'window', name: 'self-check' });
+  let status = '';
+  for (let i = 0; i < 40 && !/[1-9]\d* fps/.test(status); i++) { await wait(500); status = outputs.get(id)?.status || ''; }
+  await wait(1500);
+  const shots = [];
+  for (const w of BrowserWindow.getAllWindows()) {
+    const f = w === control ? 'console.png' : 'crt.png';
+    try { fs.writeFileSync(path.join(dir, f), (await w.webContents.capturePage()).toPNG()); shots.push(f); } catch (e) { errors.push(String(e)); }
+  }
+  status = outputs.get(id)?.status || status;
+  const ok = / fps/.test(status) && !/失败/.test(status) && shots.length === 2;
+  fs.writeFileSync(path.join(dir, 'self-check.json'), JSON.stringify({ ok, status, errors, shots, platform: process.platform, arch: process.arch, os: os.release(), version: app.getVersion(), electron: process.versions.electron, gpu: app.getGPUFeatureStatus() }, null, 2));
+  app.exit(ok ? 0 : 1);
+}
+if (CHECK_DIR) app.whenReady().then(() => selfCheck(CHECK_DIR)).catch(e => { console.error(e); app.exit(1); });
 
 app.on('window-all-closed', () => { /* keep running in the tray */ });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });
