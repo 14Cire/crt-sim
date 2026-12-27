@@ -25,7 +25,12 @@ const TEST_PATTERN = !!CHECK_DIR || process.argv.includes('--test-pattern');    
 
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
-if (CHECK_DIR) app.commandLine.appendSwitch('enable-unsafe-swiftshader');   // build machines have no GPU
+if (CHECK_DIR) {                                                  // build machines have no GPU: draw WebGL in software
+  app.commandLine.appendSwitch('use-gl', 'angle');
+  app.commandLine.appendSwitch('use-angle', 'swiftshader');
+  app.commandLine.appendSwitch('enable-unsafe-swiftshader');
+  app.commandLine.appendSwitch('ignore-gpu-blocklist');
+}
 
 // ---------------------------------------------------------------------------
 // Persistent store (userData/settings.json)
