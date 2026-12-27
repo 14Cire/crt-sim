@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>CRT · output</title>
+<link rel="stylesheet" href="output.css">
+</head>
+<body>
+  <video id="src" autoplay muted playsinline></video>
+  <div id="frame" aria-hidden="true"></div>
+  <div id="edit-hint" role="status">拖动 / 拉伸这个区域来框选要加 CRT 效果的屏幕范围　·　按 <kbd>Esc</kbd> 完成</div>
+  <div id="ct-hint" role="status">点击穿透已开启：鼠标会作用到下方窗口　·　<kbd id="ct-key"></kbd> 关闭</div>
+  <div id="msg" role="alert" hidden></div>
+  <script src="../shared/presets.js"></script>
+  <script src="../shared/crt-engine.js"></script>
+  <script src="output.js"></script>
+</body>
+</html>

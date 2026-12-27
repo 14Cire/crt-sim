@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "CRT Sim — 显像管模拟器",
+  "short_name": "CRT Sim",
+  "version": "1.0.0",
+  "description": "为任意网页加上扫描线、荧光罩、辉光、弧度与 LUT 色彩，内置 Sony PVM/BVM、Trinitron、1084S、XM29plus 等著名彩监预设。",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_popup": "ui/popup.html",
+    "default_title": "CRT Sim",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "options_ui": { "page": "ui/options.html", "open_in_tab": true },
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/presets.js", "src/crt-engine.js", "src/content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["luts/*.bin"], "matches": ["<all_urls>"] }
+  ],
+  "commands": {
+    "toggle-crt": {
+      "suggested_key": { "default": "Alt+Shift+C" },
+      "description": "在当前网站开关 CRT 效果"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "crt-sim@local.extension", "strict_min_version": "121.0" }
+  }
+}

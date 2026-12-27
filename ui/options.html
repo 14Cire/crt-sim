@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRT Sim · 设置</title>
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <h1>CRT Sim <span>显像管模拟器</span></h1>
+      <p>扫描线 · 荧光罩 · 辉光 · 弧度 · LUT，内置著名彩色监视器预设。改动会实时同步到所有已启用的标签页。</p>
+    </div>
+    <nav>
+      <a class="crtp-btn" href="../demo/demo.html" target="_blank">打开测试页</a>
+      <a class="crtp-btn crtp-btn-ghost" href="credits.html" target="_blank">出处与许可</a>
+    </nav>
+  </header>
+
+  <div class="grid">
+    <main id="panel"></main>
+
+    <aside>
+      <section class="card">
+        <h2>网站</h2>
+        <label class="row"><input type="checkbox" id="defaultOn"> 默认在所有网站启用</label>
+        <p class="muted">单独设置过的网站：</p>
+        <ul id="sites" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>自定义 LUT</h2>
+        <p class="muted">支持 <code>.cube</code>（LUT_3D_SIZE）和 RetroArch / ReShade 条带 PNG（宽 = N×N，高 = N，如 1024×32）。导入后会出现在 LUT 下拉菜单里，标 ★。</p>
+        <label class="file crtp-btn">选择 LUT 文件…<input type="file" id="lutFile" accept=".cube,.png,image/png" multiple hidden></label>
+        <div id="lutMsg" class="msg" role="status"></div>
+        <ul id="luts" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>导入 / 导出</h2>
+        <p class="muted">导出当前参数、自定义预设和网站设置为 JSON（不含 LUT 数据）。</p>
+        <div class="btns">
+          <button class="crtp-btn" id="export" type="button">导出 JSON</button>
+          <label class="file crtp-btn crtp-btn-ghost">导入 JSON…<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+        </div>
+        <div id="ioMsg" class="msg" role="status"></div>
+      </section>
+
+      <section class="card">
+        <h2>快捷键</h2>
+        <p class="muted">默认 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> 在当前网站开关效果。可在 <code>chrome://extensions/shortcuts</code> 修改。</p>
+      </section>
+    </aside>
+  </div>
+
+  <script src="../src/presets.js"></script>
+  <script src="../src/crt-engine.js"></script>
+  <script src="store.js"></script>
+  <script src="panel.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

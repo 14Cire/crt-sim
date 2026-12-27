@@ -1,0 +1,18 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: default; user-select: none; }
+#src { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; background: #000; }
+#frame { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+#edit-hint, #ct-hint, #msg {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 11; padding: 8px 14px; border-radius: 999px;
+  font: 600 13px -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #04140b; background: #74ffb4;
+  box-shadow: 0 6px 24px rgba(0,0,0,.5); white-space: nowrap; display: none;
+}
+#edit-hint { top: 16px; }
+#ct-hint { bottom: 16px; background: rgba(18,22,20,.92); color: #dbe7df; border: 1px solid #2a4036; }
+#msg { top: 50%; transform: translate(-50%, -50%); background: rgba(18,22,20,.95); color: #ffb547; border: 1px solid #5a4020; white-space: normal; max-width: 70%; text-align: center; border-radius: 12px; line-height: 1.6; }
+kbd { font: 12px ui-monospace, Menlo, Consolas, monospace; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+
+body.editing { -webkit-app-region: drag; }
+body.editing #frame { display: block; border: 3px dashed #74ffb4; box-shadow: inset 0 0 0 1px #000; }
+body.editing #edit-hint { display: block; -webkit-app-region: no-drag; }
+body.ct #ct-hint { display: block; animation: fade 4s forwards; }
+@keyframes fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

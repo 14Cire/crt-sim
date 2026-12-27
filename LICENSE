@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2026 CRT Sim contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Third-party material (see CREDITS.md for details)
+-------------------------------------------------------------------------------
+* The media-mode fragment shader is a port of "crt-lottes" by Timothy Lottes,
+  released into the PUBLIC DOMAIN (libretro/slang-shaders, crt/shaders/crt-lottes.slang).
+* Numeric reference data (phosphor chromaticities, white points, monitor
+  parameters, TVL-to-mask tables) is taken from libretro/slang-shaders (Grade by
+  Dogway, Sony Megatron by MajorPainTheCactus, crt-royale presets) and from the
+  monitor documentation listed in CREDITS.md. Only numbers were used, no code.
+* luts/*.bin are converted from the LUT images in libretro/slang-shaders
+  reshade/shaders/LUT (torridgristle, hunterk / Kurozumi). They carry no explicit
+  license in that repository; they are included with attribution for
+  non-commercial use. Confirm terms with the original authors before
+  redistributing them commercially, or remove the luts/ folder.

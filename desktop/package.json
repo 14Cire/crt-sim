@@ -1,0 +1,34 @@
+{
+  "name": "crt-sim-desktop",
+  "productName": "CRT Sim",
+  "version": "1.0.0",
+  "description": "CRT 显像管模拟器桌面版：给整个屏幕或任意窗口实时加上扫描线、荧光罩、辉光、弧度与 LUT。",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "CRT Sim contributors",
+  "scripts": {
+    "sync": "node scripts/sync-shared.js",
+    "start": "electron .",
+    "test-pattern": "electron . --test-pattern",
+    "dist:mac": "electron-builder --mac --arm64 --x64",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "local.crtsim.desktop",
+    "productName": "CRT Sim",
+    "files": ["main.js", "preload.js", "renderer/**", "shared/**", "build/*.png", "CREDITS.md", "LICENSE"],
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": ["dmg", "zip"],
+      "icon": "build/icon.icns",
+      "identity": "-",
+      "extendInfo": { "LSUIElement": false, "NSScreenCaptureUsageDescription": "CRT Sim 需要录制屏幕画面，才能给它加上 CRT 效果。" }
+    },
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

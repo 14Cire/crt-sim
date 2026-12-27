@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRT Sim · 出处与许可</title><link rel="stylesheet" href="panel.css">
+<style>
+body{margin:0;padding:32px clamp(16px,5vw,64px);background:var(--bg);color:var(--text);font:14.5px/1.7 var(--sans)}
+main{max-width:880px;margin:0 auto}
+h1{font-size:28px;margin:0 0 12px;text-shadow:0 0 16px rgba(116,255,180,.3)}
+h2{font-size:18px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--accent)}
+h3{font-size:15px;margin:22px 0 6px}
+a{color:#9fd8ff} code{font:12.5px var(--mono);color:var(--amber)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:var(--panel)}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0} li{margin:4px 0} em{font-family:inherit;font-style:italic;color:var(--dim);font-size:inherit}
+</style></head><body><main><h1>出处与许可 · Credits &amp; Sources</h1>
+<p>CRT Sim 的<strong>代码全部为原创</strong>（MIT 许可，见 <code>LICENSE</code>），只有下面列出的<strong>算法、数值数据和 LUT 图像</strong>来自第三方。每个显示器预设在界面里也会单独列出自己的数据出处（预设卡片 →“数据出处”）。</p>
+<p>参考版本：<code>libretro/slang-shaders</code> master，提交 <code>02bf134555c4595bd6b69be89feaff923da83754</code>（2026-11-20）。</p>
+<hr>
+<h2>1. 着色器算法</h2>
+<h3>crt-lottes — Timothy Lottes（公有领域）</h3>
+<ul>
+<li>文件：<a target="_blank" rel="noopener noreferrer" href="https://github.com/libretro/slang-shaders/blob/master/crt/shaders/crt-lottes.slang"><code>crt/shaders/crt-lottes.slang</code></a></li>
+<li>原文声明：<em>“PUBLIC DOMAIN CRT STYLED SCAN-LINE SHADER by Timothy Lottes”</em></li>
+<li>用在哪里：“视频/画布”模式的 WebGL 片元着色器（<code>src/crt-engine.js</code> 里的 <code>FS_CRT</code>）把它移植成 GLSL ES 3.0，包括 <code>Fetch / Dist / Gaus / Horz3 / Horz5 / Horz7 / Tri / Bloom / Warp</code>，以及 4 种荧光罩（压缩电视、荫栅、拉伸 VGA、VGA）。我在此基础上加了：按亮度逐通道改变光束宽度、扫描线强度混合、远距光晕、圆角/暗角、3D LUT 和荧光粉色域。</li>
+<li>整页模式的扫描线剖面、弧度（<code>Warp</code>）和 <code>crt-lottes 街机</code> 预设的默认值（hardScan −8、hardPix −3、warpX 0.031、warpY 0.041、maskDark 0.5、maskLight 1.5、shadowMask 3、bloom 0.15）也取自这里。</li>
+</ul>
+<h2>2. 显示器预设参数</h2>
+<h3>Sony Megatron Colour Video Monitor — MajorPainTheCactus</h3>
+<ul>
+<li>目录：<a target="_blank" rel="noopener noreferrer" href="https://github.com/libretro/slang-shaders/tree/master/hdr"><code>hdr/</code></a>，预设 <a target="_blank" rel="noopener noreferrer" href="https://github.com/libretro/slang-shaders/tree/master/hdr/sony_megatron_v1_presets"><code>hdr/sony_megatron_v1_presets/*-sdr.slangp</code></a></li>
+<li>采用的数据：<ul>
+<li>各显示器预设的 <code>hcrt_crt_screen_type</code>（荫栅 / 荫罩 / 槽罩）、<code>hcrt_crt_resolution</code>（300/600/800/1000 TVL 档）、<code>hcrt_colour_system</code>（NTSC-J = D93 白点）、<code>hcrt_brightness</code>、<code>hcrt_saturation</code>。涉及的预设：Sony PVM-20L4、PVM-1910、PVM-2730，JVC TM-H1950CG，JVC D-Series AV-36D501，Toshiba Microfilter，Bang &amp; Olufsen MX8000，AEG CTV 4800 VT，Sega Virtua Fighter，Sammy Atomiswave，ViewSonic A90f+。</li>
+<li><code>hdr/shaders/include/sony_megatron_v1.h</code> 中各分辨率 / TVL 对应的荧光罩尺寸表，据此得出“点距 ≈ 画面高度（物理像素）÷ TVL”的换算，以及 2/3/4 像素点距时的子像素排列（MG、RGB、RGBX）。</li>
+</ul>
+</li>
+<li>换算说明：Megatron 的亮度、饱和度是它自己的曲线参数，本项目做了近似换算（亮度 ×0.2，饱和度 1 + 0.5×值），并非逐像素一致。</li>
+<li>许可：这些文件没有许可证头；本项目只引用了数值参数和图案定义，没有复制代码。</li>
+</ul>
+<h3>crt-royale 预设 — TroggleMonkey（crt-royale，GPL-2.0）/ Kurozumi / hunterk</h3>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/libretro/slang-shaders/blob/master/presets/crt-royale-kurozumi.slangp"><code>presets/crt-royale-kurozumi.slangp</code></a>：荫栅、<code>beam_min_sigma 0.02</code> / <code>beam_max_sigma 0.16</code>、<code>halation_weight 0.0037</code>、<code>diffusion_weight 0.0011</code>、<code>crt_gamma 2.4</code> → “Kurozumi PVM 校色”预设。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/libretro/slang-shaders/blob/master/presets/crt-royale-xm29plus.slangp"><code>presets/crt-royale-xm29plus.slangp</code></a>：槽罩（<code>mask_type 1</code>）、<code>mask_triad_size_desired 3</code>、<code>beam_max_sigma 0.25</code>、<code>bloom_excess 0.335</code>、<code>diffusion_weight 0.075</code>、平面几何 → “NEC XM29plus”预设。</li>
+<li>只用作参数参考，没有使用 crt-royale 的代码。</li>
+</ul>
+<h3>显示器规格</h3>
+<table>
+<thead>
+<tr>
+<th>显示器</th>
+<th>采用的数据</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sony BVM-D20F1</td>
+<td>900 TVL</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://crtdatabase.com/crts/sony/sony-bvm-d20f1u">crtdatabase.com</a></td>
+</tr>
+<tr>
+<td>Sony BVM D 系列</td>
+<td>SMPTE-C 标准荧光粉</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://archive.org/download/bvm_dseries/bvm_dseries.pdf">Sony BVM D-Series brochure（archive.org）</a></td>
+</tr>
+<tr>
+<td>Sony PVM-20M4</td>
+<td>800 TV lines、荫栅间距 0.31 mm、SMPTE-C 荧光粉</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://crtdatabase.com/crts/sony/sony-pvm-20s1wu/brochure.pdf">Sony 产品目录（crtdatabase.com 托管）</a>、<a target="_blank" rel="noopener noreferrer" href="https://crtdatabase.com/crts/sony/sony-pvm-20m4u">crtdatabase.com</a></td>
+</tr>
+<tr>
+<td>Sony PVM-20L4</td>
+<td>800 TVL（4:3）/ 600 TVL（16:9）、0.31 mm</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://consolemods.org/wiki/CRT:PVM-20L4">consolemods.org</a></td>
+</tr>
+<tr>
+<td>Commodore 1084S</td>
+<td>槽状三元组点距 0.42 mm、15625 Hz、可视 13 寸</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://bigbookofamigahardware.com/bboah/product.aspx?id=850">Big Book of Amiga Hardware</a>、<a target="_blank" rel="noopener noreferrer" href="https://crtdatabase.com/crts/commodore/commodore-1084s-p">crtdatabase.com</a></td>
+</tr>
+</tbody></table>
+<p>1084S 的 <code>tvl≈450</code> 是按可视高度约 198 mm ÷ 0.42 mm 推算的。</p>
+<h2>3. 色彩数据</h2>
+<h3>Grade — Dogway（José Linares，GPL-2.0-or-later）</h3>
+<ul>
+<li>文件：<a target="_blank" rel="noopener noreferrer" href="https://github.com/libretro/slang-shaders/blob/master/misc/shaders/grade.slang"><code>misc/shaders/grade.slang</code></a></li>
+<li>采用的数值（CIE 1931 xy 色度坐标，属于事实性数据，未使用代码）：<ul>
+<li>SMPTE-C（SMPTE RP 145 / 170M）：R .630/.340，G .310/.595，B .155/.070</li>
+<li>EBU Tech.3213（PAL 470BG）：R .640/.330，G .290/.600，B .150/.060</li>
+<li>P22-J（日本家用 CRT）：R .625/.350，G .280/.605，B .152/.062</li>
+<li>P22 80 年代：R .6470/.3430，G .2820/.6200，B .1472/.0642</li>
+<li>P22 90 年代：R .6661/.3329，G .3134/.6310，B .1472/.0642</li>
+<li>RPTV：R .640/.335，G .341/.586，B .150/.070</li>
+<li>NTSC-J 白点 9300K+27MPCD：x .281，y .311</li>
+<li>各制式的默认组合（PAL = 470BG + D65；NTSC-U = SMPTE-C + D65；NTSC-J = P22-J + 9300K+27MPCD）</li>
+</ul>
+</li>
+</ul>
+<h3>UCF CAP5725 色度坐标表</h3>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.cs.ucf.edu/courses/cap5725/spring2003/Chromaticity.htm">Chromaticity Coordinates of Various Phosphors</a>：NTSC 1953 原色与 Illuminant C、KDS VS19 与 NEC MultiSync C400 的 P22 实测原色。</li>
+</ul>
+<h3>单色荧光粉</h3>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://curtpalme.com/forum_archived/crt_phosphor_research_20090315.pdf">Curt Palme — CRT Phosphor Research</a>：P1 发光峰值 525 nm、P3 602 nm。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/Monochrome_monitor">Wikipedia — Monochrome monitor</a>：P1 绿、P3 琥珀、P4 白。</li>
+<li>显示用的 sRGB 色调（P1 <code>#33ff33</code>、P3 <code>#ffb000</code>、P4 <code>#e9efff</code>）是按峰值波长取的近似值。</li>
+</ul>
+<h3>标准公式</h3>
+<ul>
+<li>XYZ → 线性 sRGB 矩阵与 sRGB 传递函数：IEC 61966-2-1。</li>
+<li>色温 → xy：CIE 日光轨迹公式（CIE 15）。</li>
+</ul>
+<h2>4. 输入信号（行频 / 场频 / 视频带宽）</h2>
+<p>“输入信号”模块用下面两条关系把<strong>信号时序</strong>和<strong>扫描线数、水平清晰度</strong>联动起来：</p>
+<ul>
+<li>可见线数 =（行频 ÷ 场频 − 场消隐时间 × 行频）×（隔行 ? 2 : 1）</li>
+<li>水平可分辨像素 = 2 × 带宽（MHz）× 有效行时间（µs）；TVL = 像素 × 3/4（4:3 画面）</li>
+</ul>
+<p>第二条换算可以和文献对上：NTSC 有效行约 52.7 µs，换算下来约 79 线/MHz，与 US 4630099 中“约 80 线/MHz、多数接收机约 3 MHz ≈ 240 线”的说法一致；4.2 MHz 则对应约 332 TVL。</p>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>采用的数值</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NTSC 每场行数</td>
+<td>15.75 kHz ÷ 60 Hz = 262.5 行</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.cs.columbia.edu/~sedwards/classes/2016/4840-spring/video.pdf">Columbia CSEE4840 Video</a></td>
+</tr>
+<tr>
+<td>NTSC 有效行时间</td>
+<td>52.7 µs</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://courses.ece.ucsb.edu/ECE160/160_S11PMMS/ECE160Lecture5.pdf">UCSB ECE160 Lecture 5</a></td>
+</tr>
+<tr>
+<td>各制式标称视频带宽、PAL 行消隐</td>
+<td>M/NTSC 4.2 MHz，B/G 5 MHz，I 5.5 MHz；行消隐 12 µs</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.470-5-199802-S!!PDF-E.pdf">ITU-R BT.470-5</a></td>
+</tr>
+<tr>
+<td>NTSC 色度带宽</td>
+<td>I 信号 1.3 MHz，Q 信号 0.4 MHz</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://pub.smpte.org/doc/eg27/20041108-pub/eg0027-2004_stable2010.pdf">SMPTE EG 27-2004</a></td>
+</tr>
+<tr>
+<td>普通电视的亮度带宽</td>
+<td>约 3 MHz ≈ 240 线；约 80 线/MHz</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4630099">US 4630099</a></td>
+</tr>
+<tr>
+<td>普通电视的色度带宽</td>
+<td>许多接收机色度解调仅约 1 MHz</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4622578">US 4622578</a></td>
+</tr>
+<tr>
+<td>VGA 640×480</td>
+<td>25.175 MHz，31.469 kHz，59.94 Hz，每行 800 像素、每场 525 行</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.cs.columbia.edu/~sedwards/classes/2016/4840-spring/video.pdf">Columbia CSEE4840 Video</a></td>
+</tr>
+<tr>
+<td>VGA 消隐</td>
+<td>有效行 25.422 µs，场消隐 1.430 ms（45 行）</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.kernel.org/next/fb/viafb.html">Linux viafb 文档</a></td>
+</tr>
+<tr>
+<td>SVGA 800×600@60</td>
+<td>40 MHz，每行 1056 像素</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://techdocs.altium.com/display/FPGA/32-bit+VGA+Controllers+-+Timing+Information">Altium VGA 时序表</a></td>
+</tr>
+<tr>
+<td>SVGA / XGA 行频</td>
+<td>SVGA 37.8 kHz，XGA 48.5 kHz / 65 MHz</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.cs.columbia.edu/%7Esedwards/classes/2006/4840/video.pdf">Columbia CSEE4840 Video (2006)</a></td>
+</tr>
+<tr>
+<td>中分辨率街机</td>
+<td>Sega Model 1：496×384，24 kHz，逐行；中分辨率时序 25.00 kHz / 60 Hz，有效 32.0 µs、15.4 ms</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://segaretro.org/Model_1">Sega Retro — Model 1</a>、<a target="_blank" rel="noopener noreferrer" href="https://arcade-museum.com/monitor.html">Museum of the Game</a></td>
+</tr>
+<tr>
+<td>IBM MDA</td>
+<td>720×350，18.432 kHz，50 Hz</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/IBM_Monochrome_Display_Adapter">Wikipedia — IBM MDA</a></td>
+</tr>
+<tr>
+<td>1080i</td>
+<td>每帧 1125 行，33.75 kHz，每行 2200 / 有效 1920</td>
+<td>SMPTE ST 274（<a target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/1080i">Wikipedia — 1080i</a>）</td>
+</tr>
+<tr>
+<td>显示器支持的行频</td>
+<td>BVM-D20F1：15–45 kHz；PVM-20M4：15 kHz；Commodore 1084 系列：15.75 kHz</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.manualsdir.com/manuals/147478/sony-bvm-d20f1u.html?page=10">BVM-D20F1U 说明书</a>、<a target="_blank" rel="noopener noreferrer" href="https://crtdatabase.com/crts/sony/sony-pvm-20m4u">crtdatabase.com</a>、<a target="_blank" rel="noopener noreferrer" href="https://bigbookofamigahardware.com/bboah/product.aspx?id=850">Big Book of Amiga Hardware</a></td>
+</tr>
+</tbody></table>
+<p>几点说明：</p>
+<ul>
+<li>每个制式的“场消隐时间”和“有效行比例”是按上表的总行数 / 有效行数反推出来的（例如 PAL 312.5 − 288 = 24.5 行 → 1.568 ms），保证选择制式时线数和标准完全一致。</li>
+<li>S 端子 5 MHz 亮度带宽是经验值（S 端子亮度不经过陷波滤波，取 PAL B/G 的标称值作参考）。</li>
+<li>“复合视频”只模拟了带宽造成的亮度模糊和色度渗色，没有模拟点爬行（dot crawl）和彩虹纹等串扰。</li>
+</ul>
+<h2>5. LUT 图像</h2>
+<p>来自 <a target="_blank" rel="noopener noreferrer" href="https://github.com/libretro/slang-shaders/tree/master/reshade/shaders/LUT"><code>reshade/shaders/LUT/</code></a>，用 <code>tools/convert_luts.py</code> 转换成 <code>luts/*.bin</code>。转换时按 <code>LUT.slang</code> 的条带排列读取（像素 x = b·N + r，y = g），64³ 的 Kurozumi LUT 三线性重采样到 33³，其余保持 32³。</p>
+<table>
+<thead>
+<tr>
+<th>本项目文件</th>
+<th>原文件</th>
+<th>作者 / 加入记录</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nec-xm29plus.bin</code></td>
+<td><code>NEC_XM29plus_capture.png</code></td>
+<td>torridgristle；hunterk 于 2018-12-04 加入（提交 <code>f8459caa</code>，“add some shaders and LUTs from torridgristle and crt-royale-xm29 preset”）</td>
+</tr>
+<tr>
+<td><code>sony-trinitron-std50.bin</code></td>
+<td><code>Sony_Trinitron_Std_50_no_gamma.png</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>mitsubishi-dp750sb-9300k.bin</code></td>
+<td><code>Mitsubishi_Diamond_Pro_750SB_9300K.png</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>nec-fe990-9300k.bin</code></td>
+<td><code>NEC_MultiSync_FE990_9300K.png</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>kurozumi-d93-rec601.bin</code></td>
+<td><code>Kurozumi_64_D93_Rec601.png</code></td>
+<td>用于 crt-royale-kurozumi；hunterk 于 2019-09-25 加入（提交 <code>4ca30e98</code>）</td>
+</tr>
+<tr>
+<td><code>kurozumi-d65-rec601.bin</code></td>
+<td><code>Kurozumi_64_D65_Rec601.png</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>kurozumi-d65-ebu.bin</code></td>
+<td><code>Kurozumi_64_D65_EBU.png</code></td>
+<td>同上</td>
+</tr>
+</tbody></table>
+<p>许可说明：slang-shaders 仓库没有统一的顶层许可证，这些 LUT 图像本身也没有单独标注许可（torridgristle 在同一仓库中的着色器声明为 <em>public domain</em>）。本项目按“注明出处、非商业分发”的方式附带它们；<strong>如需商业分发，请先自行向原作者确认授权</strong>，或删除 <code>luts/</code> 目录（引擎在没有 LUT 时照常工作）。</p>
+<hr>
+<p>感谢 libretro / RetroArch 社区多年来公开分享的 CRT 研究成果。</p>
+</main></body></html>

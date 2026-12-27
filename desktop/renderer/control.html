@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>CRT Sim</title>
+<link rel="stylesheet" href="../shared/panel.css">
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="2" y="5" width="28" height="20" rx="5" fill="#121614" stroke="#74ffb4" stroke-width="2"/><g stroke="#74ffb4" stroke-opacity=".55"><path d="M7 11h18M7 14h18M7 17h18M7 20h18"/></g><path d="M11 29h10" stroke="#74ffb4" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><b>CRT Sim</b> <span>桌面版</span><small id="ver"></small></div>
+    </div>
+    <div class="keys" id="keys"></div>
+  </header>
+
+  <div class="grid">
+    <main>
+      <section class="card" id="perm" hidden>
+        <h2>需要屏幕录制权限</h2>
+        <p>macOS 需要你在“系统设置 → 隐私与安全性 → 屏幕与系统录音”里允许 <b>CRT Sim</b>，授权后请重新打开本程序。</p>
+        <button class="crtp-btn" id="openPrefs" type="button">打开系统设置</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>选择画面来源</h2>
+          <div class="crtp-seg tabs" role="tablist">
+            <button type="button" data-tab="screen" role="tab" aria-checked="true">屏幕</button>
+            <button type="button" data-tab="window" role="tab" aria-checked="false">窗口</button>
+          </div>
+          <button class="crtp-btn crtp-btn-ghost" id="refresh" type="button">刷新</button>
+        </div>
+        <p class="note" id="note-screen">在整块屏幕（或其中一个区域）上叠加 CRT 效果，鼠标键盘照常操作下面的程序。</p>
+        <p class="note warn" id="warn-mac" hidden>⚠ 你的 macOS 版本是 15 或更新：系统的 ScreenCaptureKit 不再遵守“排除此窗口”的设置，叠加层可能会把自己也捕获进去，出现无限嵌套的画面。如果遇到，请改用“窗口”模式。</p>
+        <p class="note" id="note-window" hidden>只捕获一个程序窗口（例如模拟器），在单独的 CRT 窗口里显示，所有系统上都可靠。打开“点击穿透”后可以把 CRT 窗口盖在原窗口上直接玩。</p>
+        <div id="sources" class="sources" role="listbox" aria-label="画面来源"></div>
+        <div class="actions" id="actions-screen">
+          <button class="crtp-btn" id="startFull" type="button" disabled>全屏叠加</button>
+          <button class="crtp-btn crtp-btn-ghost" id="startRegion" type="button" disabled>区域叠加</button>
+        </div>
+        <div class="actions" id="actions-window" hidden>
+          <button class="crtp-btn" id="startWindow" type="button" disabled>在 CRT 窗口中显示</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>正在运行</h2>
+        <ul id="outputs" class="outputs"></ul>
+      </section>
+
+      <section class="card">
+        <h2>自定义 LUT</h2>
+        <p class="note">支持 <code>.cube</code> 和 RetroArch / ReShade 条带 PNG（如 1024×32）。导入后出现在 LUT 下拉菜单里，标 ★。</p>
+        <label class="crtp-btn file">选择 LUT 文件…<input type="file" id="lutFile" accept=".cube,.png,image/png" multiple hidden></label>
+        <div id="lutMsg" class="msg" role="status"></div>
+        <ul id="luts" class="outputs"></ul>
+      </section>
+
+      <p class="foot">数据与算法出处见 <a href="#" data-url="https://github.com/libretro/slang-shaders">libretro/slang-shaders</a> 及程序目录中的 CREDITS.md。</p>
+    </main>
+
+    <aside id="panel"></aside>
+  </div>
+
+  <script src="../shared/presets.js"></script>
+  <script src="../shared/crt-engine.js"></script>
+  <script src="../shared/panel.js"></script>
+  <script src="control.js"></script>
+</body>
+</html>

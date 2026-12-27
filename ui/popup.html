@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CRT Sim</title>
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="2" y="5" width="28" height="20" rx="5" fill="#121614" stroke="#74ffb4" stroke-width="2"/><g stroke="#74ffb4" stroke-opacity=".55"><path d="M7 11h18M7 14h18M7 17h18M7 20h18"/></g><path d="M11 29h10" stroke="#74ffb4" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>CRT Sim</span><small>显像管模拟器</small>
+    </div>
+    <button id="openOptions" class="icon-btn" type="button" title="完整设置 · LUT 导入 · 出处">⚙</button>
+  </header>
+
+  <section class="site" id="site">
+    <div class="site-row">
+      <div class="site-host"><span id="host">—</span><small id="renderer"></small></div>
+      <input type="checkbox" class="crtp-switch big" id="siteToggle" aria-label="在此网站启用">
+    </div>
+    <label class="site-default"><input type="checkbox" id="defaultOn"> 默认在所有网站启用</label>
+    <div class="site-note" id="note" hidden></div>
+  </section>
+
+  <main id="panel"></main>
+
+  <footer class="foot">
+    <span>快捷键 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></span>
+    <a href="credits.html" target="_blank">出处与许可</a>
+  </footer>
+  <script src="../src/presets.js"></script>
+  <script src="../src/crt-engine.js"></script>
+  <script src="store.js"></script>
+  <script src="panel.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
