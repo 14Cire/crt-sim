@@ -8,7 +8,11 @@
 - **视频/画布模式**：用 WebGL2 着色器（移植自公有领域的 crt-lottes）直接处理 `<video>` 和 `<canvas>` 的像素，适合网页模拟器和复古游戏视频。
 - 同一套引擎也可以作为普通 JS 库嵌进你自己的网站。
 
-另有**桌面版**（macOS / Windows，Electron），可以给整块屏幕、屏幕区域或任意程序窗口加同样的效果，见 [`desktop/README.md`](desktop/README.md)。
+另有**桌面版**（macOS / Windows），可以给整块屏幕、屏幕区域或任意程序窗口加同样的效果：
+
+**下载桌面版：** [Mac（Apple 芯片）](https://github.com/14Cire/crt-sim/releases/download/v1.0.0/CRT-Sim-1.0.0-mac-arm64.dmg) · [Mac（Intel）](https://github.com/14Cire/crt-sim/releases/download/v1.0.0/CRT-Sim-1.0.0-mac-x64.dmg) · [Windows](https://github.com/14Cire/crt-sim/releases/download/v1.0.0/CRT-Sim-1.0.0-win-x64-setup.exe) · [全部版本](https://github.com/14Cire/crt-sim/releases)
+
+安装包没有苹果公证和微软的数字签名，第一次打开会被系统拦一下，放行办法和用法见 [`desktop/README.md`](desktop/README.md)。
 
 所有数值都标了出处，见 [`CREDITS.md`](CREDITS.md)，扩展里也可以在“出处与许可”页面查看。
 

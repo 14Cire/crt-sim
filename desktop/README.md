@@ -14,16 +14,25 @@
 
 ## 安装
 
-目前没有发布打包好的程序，需要自己运行或打包，见下文“从源码运行 / 打包”。
+从 [Releases](https://github.com/14Cire/crt-sim/releases/latest) 下载对应的文件：
 
-**macOS**：第一次打开后，在 **系统设置 → 隐私与安全性 → 屏幕与系统录音** 里允许 CRT Sim，然后退出并重新打开。程序没有经过 Apple 公证；如果把打包好的 `.app` 拷到另一台 Mac 上提示“已损坏”或无法验证，在“终端”里执行：
+| 系统 | 文件 |
+|---|---|
+| Mac，Apple 芯片（M1 及以后） | `CRT-Sim-1.0.0-mac-arm64.dmg` |
+| Mac，Intel | `CRT-Sim-1.0.0-mac-x64.dmg` |
+| Windows 10 2004 及更新，64 位 | `CRT-Sim-1.0.0-win-x64-setup.exe` |
 
-```sh
-xattr -cr "/Applications/CRT Sim.app"
-codesign --force --deep -s - "/Applications/CRT Sim.app"
-```
+**macOS**
+1. 打开 dmg，把 CRT Sim 拖进「应用程序」。
+2. 程序只做了 ad-hoc 签名，没有苹果公证，第一次打开会提示无法验证。到「系统设置 → 隐私与安全性」，在“安全性”一栏点 **仍要打开**。也可以在终端里去掉隔离标记：
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/CRT Sim.app"
+   ```
+3. 在「系统设置 → 隐私与安全性 → 录屏与系统录音」里允许 CRT Sim，然后退出再打开。每个版本的签名都不一样，升级以后要把列表里旧的那条删掉，重新允许一次。
 
-**Windows**：全屏 / 区域叠加需要 Windows 10 2004（20H1）或更新版本。程序没有数字签名，SmartScreen 提示“已保护你的电脑”时，点 **更多信息 → 仍要运行**。
+**Windows**：安装包没有数字签名，SmartScreen 提示“已保护你的电脑”时，点 **更多信息 → 仍要运行**。
+
+每个文件旁边有同名的 `.sha256`，可以核对下载是否完整。安装包由 GitHub 的机器从本仓库的源码打出来，过程见 [`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml)。
 
 ## 使用
 
@@ -54,9 +63,11 @@ npm install
 npm run sync            # 从上一级目录同步共享的引擎、预设、面板和 LUT（仓库里已同步，改过引擎后再运行）
 npm start               # 运行
 npm run test-pattern    # 用内置测试图案运行（不需要屏幕录制权限）
-npm run dist:mac        # 在 Mac 上：生成 dmg / zip（arm64 + x64，ad-hoc 签名）
-npm run dist:win        # 在 Windows 上：生成安装包和便携版
+npm run dist:mac        # 在 Mac 上：生成 dmg（arm64 + x64，ad-hoc 签名）
+npm run dist:win        # 在 Windows 上：生成安装包
 ```
+
+在 GitHub 上发布一个 Release，安装包会自动打好、挂上去。
 
 ## 文件
 
@@ -71,6 +82,12 @@ test/harness.js      无屏幕捕获环境下的自动测试（测试图案 + �
 
 ## 测试情况
 
-在 Linux 虚拟显示器（Xvfb、软件 WebGL）里用内置测试图案自动测过：控制台、窗口输出、区域叠加、裁切、设置同步都正常工作。真实的屏幕捕获、点击穿透、捕获排除和全局快捷键调用的是 Electron 的标准 API，但**还没有在真实的 macOS / Windows 机器上测试过**，如果遇到问题，欢迎[提 issue](https://github.com/14Cire/crt-sim/issues)，写清系统版本和具体现象。
+每次打包，安装包都会在 GitHub 的机器上真的装一次、开一次，用内置测试图案看 CRT 窗口画不画得出来：
+
+- Mac（Apple 芯片，macOS 26）：能装、能开、画得出来，约 50 帧（虚拟机）。
+- Windows Server 2025：能装、能开、画得出来。那台机器没有显卡，用软件画，帧数不作数。
+- Mac（Intel，macOS 15）：能装、能开。那台机器没有显卡，CRT 画面这一步没有验到。
+
+真实的屏幕捕获、点击穿透、捕获排除和全局快捷键用的是 Electron 的标准接口，**还没有在真人的电脑上逐项试过**。遇到问题欢迎[提 issue](https://github.com/14Cire/crt-sim/issues)，写清系统版本和具体现象。
 
 许可：代码为 MIT；LUT 不在 MIT 范围内，它们和其他第三方数据的来源见 `CREDITS.md`。
