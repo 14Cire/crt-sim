@@ -5,6 +5,6 @@ const root = path.join(__dirname, '..', '..'), out = path.join(__dirname, '..', 
 fs.mkdirSync(path.join(out, 'luts'), { recursive: true });
 for (const [from, to] of [['src/presets.js', 'presets.js'], ['src/crt-engine.js', 'crt-engine.js'], ['ui/panel.js', 'panel.js'], ['ui/panel.css', 'panel.css']])
   fs.copyFileSync(path.join(root, from), path.join(out, to));
-for (const f of fs.readdirSync(path.join(root, 'luts'))) fs.copyFileSync(path.join(root, 'luts', f), path.join(out, 'luts', f));
+for (const f of fs.readdirSync(path.join(root, 'luts')).filter(f => f.endsWith('.bin'))) fs.copyFileSync(path.join(root, 'luts', f), path.join(out, 'luts', f));
 for (const f of ['CREDITS.md', 'LICENSE']) fs.copyFileSync(path.join(root, f), path.join(__dirname, '..', f));
 console.log('shared files synced →', out);

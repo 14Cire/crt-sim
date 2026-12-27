@@ -20,15 +20,47 @@
   "build": {
     "appId": "local.crtsim.desktop",
     "productName": "CRT Sim",
-    "files": ["main.js", "preload.js", "renderer/**", "shared/**", "build/*.png", "CREDITS.md", "LICENSE"],
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "shared/**",
+      "build/*.png",
+      "CREDITS.md",
+      "LICENSE"
+    ],
     "mac": {
       "category": "public.app-category.graphics-design",
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg"
+      ],
       "icon": "build/icon.icns",
       "identity": "-",
-      "extendInfo": { "LSUIElement": false, "NSScreenCaptureUsageDescription": "CRT Sim 需要录制屏幕画面，才能给它加上 CRT 效果。" }
+      "extendInfo": {
+        "LSUIElement": false,
+        "NSScreenCaptureUsageDescription": "CRT Sim 需要录制屏幕画面，才能给它加上 CRT 效果。"
+      }
     },
-    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "CRT-Sim-${version}-win-${arch}-setup.${ext}"
+    },
+    "artifactName": "CRT-Sim-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "homepage": "https://github.com/14Cire/crt-sim",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/14Cire/crt-sim.git",
+    "directory": "desktop"
   }
 }
